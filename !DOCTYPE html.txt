@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu de Maths - 100 Niveaux</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { Trophy, Star, Zap } = lucide;
+
+        // Composants Lucide React simplifiés
+        const Trophy = ({className}) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+            </svg>
+        );
+
+        const Star = ({className}) => (
+            <svg className={className} fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+        );
+
+        const Zap = ({className}) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+        );
+
+        function MathGame() {
+          const [level, setLevel] = useState(1);
+          const [score, setScore] = useState(0);
+          const [question, setQuestion] = useState(null);
+          const [userAnswer, setUserAnswer] = useState('');
+          const [feedback, setFeedback] = useState('');
+          const [streak, setStreak] = useState(0);
+          const [bestStreak, setBestStreak] = useState(0);
+
+          const generateQuestion = (lvl) => {
+            let q = {};
+            
+            if (lvl <= 10) {
+              const a = Math.floor(Math.random() * 10) + 1;
+              const b = Math.floor(Math.random() * 10) + 1;
+              q = { text: `${a} + ${b}`, answer: a + b };
+            } else if (lvl <= 20) {
+              const a = Math.floor(Math.random() * 20) + 1;
+              const b = Math.floor(Math.random() * a) + 1;
+              q = { text: `${a} - ${b}`, answer: a - b };
+            } else if (lvl <= 30) {
+              const a = Math.floor(Math.random() * 40) + 10;
+              const b = Math.floor(Math.random() * 40) + 10;
+              q = { text: `${a} + ${b}`, answer: a + b };
+            } else if (lvl <= 40) {
+              const a = Math.floor(Math.random() * 9) + 2;
+              const b = Math.floor(Math.random() * 10) + 1;
+              q = { text: `${a} × ${b}`, answer: a * b };
+            } else if (lvl <= 50) {
+              const b = Math.floor(Math.random() * 9) + 2;
+              const answer = Math.floor(Math.random() * 10) + 1;
+              const a = b * answer;
+              q = { text: `${a} ÷ ${b}`, answer: answer };
+            } else if (lvl <= 60) {
+              const a = Math.floor(Math.random() * 20) + 10;
+              const b = Math.floor(Math.random() * 10) + 2;
+              const c = Math.floor(Math.random() * 10) + 1;
+              q = { text: `${a} + ${b} × ${c}`, answer: a + (b * c) };
+            } else if (lvl <= 70) {
+              const total = Math.floor(Math.random() * 10) * 10 + 50;
+              const percent = [10, 20, 25, 50, 75][Math.floor(Math.random() * 5)];
+              q = { text: `${percent}% de ${total}`, answer: (total * percent) / 100 };
+            } else if (lvl <= 80) {
+              const x = Math.floor(Math.random() * 20) + 1;
+              const a = Math.floor(Math.random() * 20) + 1;
+              const b = x + a;
+              q = { text: `x + ${a} = ${b}, x = ?`, answer: x };
+            } else if (lvl <= 90) {
+              const a = Math.floor(Math.random() * 20) + 10;
+              const b = Math.floor(Math.random() * 20) + 10;
+              q = { text: `${a} × ${b}`, answer: a * b };
+            } else {
+              const a = Math.floor(Math.random() * 30) + 10;
+              const b = Math.floor(Math.random() * 10) + 2;
+              const c = Math.floor(Math.random() * 5) + 2;
+              q = { text: `(${a} + ${b}) × ${c}`, answer: (a + b) * c };
+            }
+            
+            return q;
+          };
+
+          useEffect(() => {
+            setQuestion(generateQuestion(level));
+          }, [level]);
+
+          const handleSubmit = () => {
+            const answer = parseFloat(userAnswer);
+            
+            if (answer === question.answer) {
+              setScore(score + level * 10);
+              setStreak(streak + 1);
+              if (streak + 1 > bestStreak) setBestStreak(streak + 1);
+              setFeedback('✓ Correct !');
+              
+              setTimeout(() => {
+                if (level < 100) {
+                  setLevel(level + 1);
+                } else {
+                  setFeedback('🎉 FÉLICITATIONS ! Tu as terminé tous les 100 niveaux !');
+                }
+                setUserAnswer('');
+                setFeedback('');
+              }, 1000);
+            } else {
+              setStreak(0);
+              setFeedback(`✗ Incorrect. La réponse était ${question.answer}`);
+              setTimeout(() => {
+                setQuestion(generateQuestion(level));
+                setUserAnswer('');
+                setFeedback('');
+              }, 2000);
+            }
+          };
+
+          const handleKeyPress = (e) => {
+            if (e.key === 'Enter' && userAnswer && !(level === 100 && feedback.includes('FÉLICITATIONS'))) {
+              handleSubmit();
+            }
+          };
+
+          const getDifficulty = () => {
+            if (level <= 20) return { name: 'Débutant', color: 'text-green-600', bg: 'bg-green-100' };
+            if (level <= 40) return { name: 'Facile', color: 'text-blue-600', bg: 'bg-blue-100' };
+            if (level <= 60) return { name: 'Moyen', color: 'text-yellow-600', bg: 'bg-yellow-100' };
+            if (level <= 80) return { name: 'Difficile', color: 'text-orange-600', bg: 'bg-orange-100' };
+            return { name: 'Expert', color: 'text-red-600', bg: 'bg-red-100' };
+          };
+
+          const difficulty = getDifficulty();
+
+          if (!question) return <div className="flex items-center justify-center h-screen">Chargement...</div>;
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-300 to-blue-300 p-6">
+              <div className="max-w-2xl mx-auto">
+                <div className="bg-white rounded-3xl shadow-2xl p-8 mb-6">
+                  <div className="flex justify-between items-center mb-6">
+                    <div>
+                      <h1 className="text-4xl font-bold text-purple-600 mb-2">Défi Maths</h1>
+                      <div className={`inline-block px-4 py-2 rounded-full ${difficulty.bg}`}>
+                        <span className={`font-bold ${difficulty.color}`}>{difficulty.name}</span>
+                      </div>
+                    </div>
+                    <Trophy className="w-16 h-16 text-yellow-500" />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-4 mb-8">
+                    <div className="bg-purple-50 rounded-xl p-4 text-center">
+                      <div className="text-3xl font-bold text-purple-600">{level}</div>
+                      <div className="text-sm text-gray-600">Niveau</div>
+                    </div>
+                    <div className="bg-blue-50 rounded-xl p-4 text-center">
+                      <div className="text-3xl font-bold text-blue-600">{score}</div>
+                      <div className="text-sm text-gray-600">Points</div>
+                    </div>
+                    <div className="bg-orange-50 rounded-xl p-4 text-center flex flex-col items-center">
+                      <div className="flex items-center gap-1">
+                        <Zap className="w-5 h-5 text-orange-500" />
+                        <span className="text-3xl font-bold text-orange-600">{streak}</span>
+                      </div>
+                      <div className="text-sm text-gray-600">Série</div>
+                    </div>
+                  </div>
+
+                  <div className="bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-8 mb-6">
+                    <div className="text-center">
+                      <div className="text-5xl font-bold text-gray-800 mb-4">{question.text}</div>
+                      <div className="text-xl text-gray-600">= ?</div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <input
+                      type="number"
+                      value={userAnswer}
+                      onChange={(e) => setUserAnswer(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      className="w-full text-3xl text-center p-4 border-4 border-purple-300 rounded-xl focus:outline-none focus:border-purple-500"
+                      placeholder="Ta réponse"
+                      autoFocus
+                      disabled={level === 100 && feedback.includes('FÉLICITATIONS')}
+                    />
+                    <button
+                      onClick={handleSubmit}
+                      className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xl font-bold py-4 rounded-xl hover:from-purple-600 hover:to-pink-600 transition-all transform hover:scale-105 disabled:opacity-50"
+                      disabled={!userAnswer || (level === 100 && feedback.includes('FÉLICITATIONS'))}
+                    >
+                      Valider
+                    </button>
+                  </div>
+
+                  {feedback && (
+                    <div className={`mt-6 text-center text-2xl font-bold ${
+                      feedback.includes('Correct') ? 'text-green-600' : 
+                      feedback.includes('FÉLICITATIONS') ? 'text-purple-600' : 'text-red-600'
+                    }`}>
+                      {feedback}
+                    </div>
+                  )}
+
+                  <div className="mt-6 text-center text-sm text-gray-600">
+                    Meilleure série: {bestStreak} <Star className="inline w-4 h-4 text-yellow-500" />
+                  </div>
+                </div>
+
+                <div className="bg-white bg-opacity-90 rounded-2xl p-4">
+                  <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-500"
+                      style={{ width: `${level}%` }}
+                    />
+                  </div>
+                  <div className="text-center mt-2 text-sm font-semibold text-gray-700">
+                    Progression: {level}/100
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        ReactDOM.render(<MathGame />, document.getElementById('root'));
+    </script>
+</body>
+</html>
